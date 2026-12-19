@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeRoute — not allowed</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-card narrow">
+    <div class="auth-top">
+      <a class="auth-brand" href="/" aria-label="SafeRoute home">
+        <span class="auth-mark">S</span>
+        <span><strong>SafeRoute</strong><small>busy streets first</small></span>
+      </a>
+    </div>
+    <h1>Admins only</h1>
+    <p class="sub">This account can't open the console. Add its email as <code>ADMIN_EMAIL</code> in the server <code>.env</code>, restart, and sign in again.</p>
+    <a class="land-btn" href="/" style="width:100%">Back to map</a>
+  </div>
+</div>
+</body>
+</html>

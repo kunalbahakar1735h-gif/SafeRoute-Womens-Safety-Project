@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SafeRoute — tap where you're headed, walk the busy way. One-tap SOS reaches your people.">
+  <title>SafeRoute — walk the busy way home</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23ff4757'/><text x='32' y='43' font-family='Arial' font-size='36' font-weight='bold' text-anchor='middle' fill='%23ffffff'>S</text></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="landing">
+
+  <header class="land-nav">
+    <div class="land-wrap nav-inner">
+      <a class="auth-brand" href="/" aria-label="SafeRoute home">
+        <span class="auth-mark">S</span>
+        <span><strong>SafeRoute</strong><small>busy streets first</small></span>
+      </a>
+      <nav class="land-links" aria-label="Sections">
+        <a href="#how">How it works</a>
+        <a href="#features">Safety</a>
+        <a href="#privacy">Privacy</a>
+      </nav>
+      <div class="land-nav-cta">
+        <a class="land-ghost" href="/login">Sign in</a>
+        <a class="land-btn sm" href="/register">Get started</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="land-hero">
+    <div class="land-wrap hero-grid">
+      <div class="hero-copy">
+        <span class="hero-eyebrow"><span class="dot"></span> Built for women walking home late</span>
+        <h1>Take the busy way home, every time.</h1>
+        <p class="hero-sub">SafeRoute routes you along well-walked, well-lit streets — and if anything feels wrong, one tap alerts your trusted contacts with your live location and a voice clip.</p>
+        <div class="hero-cta">
+          <a class="land-btn" href="/register">Create free account &rarr;</a>
+          <a class="land-ghost strong" href="/login">Sign in</a>
+        </div>
+        <div class="hero-proof">
+          <div class="avatars" aria-hidden="true"><span>PS</span><span>AR</span><span>MK</span><span>+</span></div>
+          <p><strong>Your people, in 2 minutes.</strong><br><span>Add up to 5 trusted contacts. No app install needed for them.</span></p>
+        </div>
+        <div class="hero-ticks">
+          <span>&#10003; Free to use</span>
+          <span>&#10003; No tracking</span>
+          <span>&#10003; Works on any phone</span>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-hidden="true">
+        <div class="phone">
+          <div class="phone-top"><span class="phone-dot"></span><span>SafeRoute live map</span><span class="live">LIVE</span></div>
+          <div class="phone-map">
+            <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+            <span class="route"></span>
+            <span class="pin from"></span><span class="pin to"></span>
+          </div>
+          <div class="phone-card">
+            <span class="tag safe">Busy way</span>
+            <div class="phone-line"><strong>12 min</strong><span>850 m &middot; well-walked</span></div>
+            <div class="sos-row"><span class="sos-mini"></span><span>Hold for SOS</span><b>SOS</b></div>
+          </div>
+        </div>
+        <div class="float-card f1"><b>&#10003; Busy</b><span>Market Rd &middot; crowded</span></div>
+        <div class="float-card f2"><b>&#128365; SOS sent</b><span>3 contacts &middot; location shared</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <section class="land-stats">
+    <div class="land-wrap stats-grid">
+      <div><b>Busy-first routing</b><span>Prefers crowded, active streets over shortcuts</span></div>
+      <div><b>One-tap SOS</b><span>Location + 10-sec voice clip to your people</span></div>
+      <div><b>Private by design</b><span>Only anonymous tallies leave your phone</span></div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="land-section" id="features">
+    <div class="land-wrap">
+      <p class="kicker">Why SafeRoute</p>
+      <h2>Safety that fits in your evening routine</h2>
+      <div class="feat-grid">
+        <div class="feat">
+          <span class="feat-ic">&#9673;</span>
+          <h3>Busy-street routing</h3>
+          <p>Tap your destination and get the well-walked way — past shops, transit and people — not the dark shortcut.</p>
+        </div>
+        <div class="feat">
+          <span class="feat-ic sos">&#9888;</span>
+          <h3>One-tap SOS</h3>
+          <p>Flip the SOS switch and your contacts get your location and a short voice clip by email — plus a live-tracking link that follows you until you stand down.</p>
+        </div>
+        <div class="feat">
+          <span class="feat-ic">&#128274;</span>
+          <h3>Community-tuned, anonymous</h3>
+          <p>Mark streets Calm or Uneasy. Only a per-block average is stored — never your route, name or trail.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section class="land-section alt" id="how">
+    <div class="land-wrap">
+      <p class="kicker">How it works</p>
+      <h2>Covered in three steps</h2>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><h3>Create your account</h3><p>Name, email, password — 30 seconds.</p></div>
+        <div class="step"><span class="n">2</span><h3>Add your people</h3><p>At least one trusted email. Add up to five.</p></div>
+        <div class="step"><span class="n">3</span><h3>Tap and walk</h3><p>Tap the map, follow the busy way. SOS is always one flip away.</p></div>
+      </div>
+      <div class="center"><a class="land-btn" href="/register">Get started — it's free</a></div>
+    </div>
+  </section>
+
+  <!-- PRIVACY + CTA -->
+  <section class="land-section" id="privacy">
+    <div class="land-wrap cta-box">
+      <div>
+        <h2>Busy areas are safer — but trust your eyes first.</h2>
+        <p>SafeRoute is a guide, not a promise. Keep your phone charged, stay aware, and call local emergency services when in doubt.</p>
+      </div>
+      <div class="cta-btns">
+        <a class="land-btn light" href="/register">Create account</a>
+        <a class="land-ghost on-dark" href="/login">Sign in</a>
+      </div>
+    </div>
+    <p class="land-foot">SafeRoute &middot; busy streets first &middot; <a href="/login">Sign in</a> &middot; <a href="/register">Create account</a></p>
+  </section>
+
+</div>
+</body>
+</html>

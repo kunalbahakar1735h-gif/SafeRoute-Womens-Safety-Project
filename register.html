@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeRoute — create your account</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23ff4757'/><text x='32' y='43' font-family='Arial' font-size='36' font-weight='bold' text-anchor='middle' fill='%23ffffff'>S</text></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-top">
+      <a class="auth-brand" href="/" aria-label="SafeRoute home">
+        <span class="auth-mark">S</span>
+        <span><strong>SafeRoute</strong><small>busy streets first</small></span>
+      </a>
+      <span class="auth-step">Step 1 of 1 &middot; 2 min</span>
+    </div>
+
+    <h1>Create your account</h1>
+    <p class="sub">Set up your profile and your trusted contacts. If you ever tap SOS, we alert them with your location.</p>
+
+    {% if error %}<div class="auth-err" role="alert"><span aria-hidden="true">&#9888;</span><span>{{ error }}</span></div>{% endif %}
+
+    <form method="POST" action="/register" novalidate>
+      <fieldset class="auth-section">
+        <div class="auth-section-head"><h2>Your details</h2><span class="pill req">Required</span></div>
+        <div class="f-grid">
+          <div class="f-field full">
+            <label class="lbl" for="name">Full name</label>
+            <input class="inp" id="name" name="name" type="text" required autocomplete="name" placeholder="e.g. Priya Sharma">
+          </div>
+          <div class="f-field">
+            <label class="lbl" for="email">Email</label>
+            <input class="inp" id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+          </div>
+          <div class="f-field">
+            <label class="lbl" for="password">Password <span class="light">&middot; min. 6 characters</span></label>
+            <input class="inp" id="password" name="password" type="password" required minlength="6" autocomplete="new-password" placeholder="Pick something strong">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="auth-section">
+        <div class="auth-section-head"><h2>Trusted contacts</h2><span class="pill req">1 required</span></div>
+        <p class="hint">They receive your live location and a short voice clip when you press SOS.</p>
+
+        <div class="f-grid">
+          <div class="f-field">
+            <label class="lbl" for="c1name">Contact 1 &mdash; name</label>
+            <input class="inp" id="c1name" name="contact1_name" type="text" autocomplete="off" placeholder="e.g. Mother">
+          </div>
+          <div class="f-field">
+            <label class="lbl" for="c1email">Contact 1 &mdash; email</label>
+            <input class="inp" id="c1email" name="contact1_email" type="email" required autocomplete="off" placeholder="her@gmail.com">
+          </div>
+        </div>
+
+        <hr class="auth-sep" style="margin:14px 0 2px">
+
+        <div class="auth-section-head" style="margin-top:10px"><h2 style="font-size:12px;opacity:.7">More contacts</h2><span class="pill opt">Optional</span></div>
+        <div class="f-grid" style="margin-top:2px">
+          <div class="f-field">
+            <label class="lbl" for="c2name">Contact 2 &mdash; name</label>
+            <input class="inp" id="c2name" name="contact2_name" type="text" autocomplete="off" placeholder="Name">
+          </div>
+          <div class="f-field">
+            <label class="lbl" for="c2email">Contact 2 &mdash; email</label>
+            <input class="inp" id="c2email" name="contact2_email" type="email" autocomplete="off" placeholder="her@gmail.com">
+          </div>
+          <div class="f-field">
+            <label class="lbl" for="c3name">Contact 3 &mdash; name</label>
+            <input class="inp" id="c3name" name="contact3_name" type="text" autocomplete="off" placeholder="Name">
+          </div>
+          <div class="f-field">
+            <label class="lbl" for="c3email">Contact 3 &mdash; email</label>
+            <input class="inp" id="c3email" name="contact3_email" type="email" autocomplete="off" placeholder="her@gmail.com">
+          </div>
+        </div>
+      </fieldset>
+
+      <button class="go" type="submit">Create account &rarr;</button>
+    </form>
+
+    <p class="auth-switch">Already have an account? <a href="/login">Sign in</a></p>
+    <p class="auth-trust"><span aria-hidden="true">&#128274;</span> Your contacts stay private. Only an anonymous tally ever leaves your phone.</p>
+  </div>
+</div>
+</body>
+</html>

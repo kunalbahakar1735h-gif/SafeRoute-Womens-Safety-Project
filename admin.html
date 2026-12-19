@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeRoute — admin</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23ff4757'/><text x='32' y='43' font-family='Arial' font-size='36' font-weight='bold' text-anchor='middle' fill='%23ffffff'>S</text></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="landing">
+  <header class="land-nav">
+    <div class="land-wrap nav-inner">
+      <a class="auth-brand" href="/" aria-label="SafeRoute home">
+        <span class="auth-mark">S</span>
+        <span><strong>SafeRoute</strong><small>admin console</small></span>
+      </a>
+      <div class="land-nav-cta">
+        <span class="who" style="color:rgba(255,255,255,.8)">{{ user.name }}</span>
+        <a class="land-ghost" href="/?map=1">Map</a>
+        <a class="land-btn sm" href="/logout">Sign out</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="land-section" style="padding-top:36px">
+    <div class="land-wrap">
+      <p class="kicker">Admin only</p>
+      <h2>Console</h2>
+
+      <div class="admin-stats" id="adminStats">
+        <div class="admin-stat"><b>–</b><span>Users</span></div>
+        <div class="admin-stat"><b>–</b><span>Trusted contacts</span></div>
+        <div class="admin-stat"><b>–</b><span>Federated cells</span></div>
+        <div class="admin-stat"><b>–</b><span>Street reports</span></div>
+        <div class="admin-stat"><b>–</b><span>Live SOS now</span></div>
+        <div class="admin-stat"><b>–</b><span>SOS all time</span></div>
+      </div>
+
+      <div class="admin-panel">
+        <div class="auth-section-head"><h2>Users</h2><span class="pill opt" id="userCount"></span></div>
+        <p class="hint">Deleting removes the account, its contacts and SOS history. Anonymous street averages are kept.</p>
+        <div class="table-wrap"><table class="admin-table" id="userTable">
+          <thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Contacts</th><th>SOS</th><th></th></tr></thead>
+          <tbody><tr><td colspan="6" class="muted">Loading…</td></tr></tbody>
+        </table></div>
+      </div>
+
+      <div class="admin-panel">
+        <div class="auth-section-head"><h2>Federated street data</h2><span class="pill opt" id="cellCount"></span></div>
+        <p class="hint">One row per ~1km block. Avg blends into everyone's map once a block has 2+ reports. Reset clears a block.</p>
+        <div class="table-wrap"><table class="admin-table" id="cellTable">
+          <thead><tr><th>Block</th><th>Avg signal</th><th>Reports</th><th>Updated</th><th></th></tr></thead>
+          <tbody><tr><td colspan="5" class="muted">Loading…</td></tr></tbody>
+        </table></div>
+      </div>
+
+      <div class="admin-panel">
+        <div class="auth-section-head"><h2>SOS sessions</h2><span class="pill opt" id="sosCount"></span></div>
+        <p class="hint">Latest 50. Stopping ends the live page for that contact link.</p>
+        <div class="table-wrap"><table class="admin-table" id="sosTable">
+          <thead><tr><th>User</th><th>Status</th><th>Last position</th><th>Updated</th><th></th></tr></thead>
+          <tbody><tr><td colspan="5" class="muted">Loading…</td></tr></tbody>
+        </table></div>
+      </div>
+
+      <p class="land-foot" style="background:none;color:rgba(47,53,66,.55)">SafeRoute admin · <a href="/?map=1" style="color:#2F3542">Back to map</a></p>
+    </div>
+  </section>
+</div>
+
+<script>
+var MY_ID = {{ user.id }};
+(function () {
+  'use strict';
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+    });
+  }
+  function ago(ts) {
+    var s = Math.max(0, Math.round((Date.now() - new Date(ts + 'Z').getTime()) / 1000));
+    if (s < 60) return s + 's ago';
+    var m = Math.floor(s / 60);
+    if (m < 60) return m + 'm ago';
+    return Math.floor(m / 60) + 'h ago';
+  }
+  function load() {
+    fetch('/api/admin/stats').then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.success) return;
+      var vals = [j.users, j.contacts, j.cells, j.reports, j.active_sos, j.total_sos];
+      document.querySelectorAll('#adminStats .admin-stat b').forEach(function (b, i) {
+        b.textContent = vals[i];
+      });
+    });
+    fetch('/api/admin/users').then(function (r) { return r.json(); }).then(function (j) {
+      var tb = document.querySelector('#userTable tbody');
+      if (!j.success || !j.users.length) { tb.innerHTML = '<tr><td colspan="6" class="muted">No users.</td></tr>'; return; }
+      document.getElementById('userCount').textContent = j.users.length + ' total';
+      tb.innerHTML = j.users.map(function (u) {
+        return '<tr><td><b>' + esc(u.name) + '</b>' + (u.is_admin ? ' <span class="pill req">admin</span>' : '') + '</td>' +
+          '<td>' + esc(u.email) + '</td><td>' + esc((u.created_at || '').slice(0, 10)) + '</td>' +
+          '<td>' + u.contacts + '</td><td>' + u.sos + '</td>' +
+          '<td><button class="btn danger sm" data-del-user="' + u.id + '" data-name="' + esc(u.name) + '">Delete</button></td></tr>';
+      }).join('');
+      tb.querySelectorAll('[data-del-user]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var id = parseInt(b.getAttribute('data-del-user'), 10);
+          var opts = { method: 'DELETE' };
+          if (id === MY_ID) {
+            var pw = prompt('This is YOUR admin account. Type your password to delete it (you will be signed out):');
+            if (!pw) return;
+            opts.headers = { 'Content-Type': 'application/json' };
+            opts.body = JSON.stringify({ password: pw });
+          } else if (!confirm('Delete ' + b.getAttribute('data-name') + ' and all their data?')) {
+            return;
+          }
+          fetch('/api/admin/users/' + id, opts)
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+              if (d.success && d.self) { alert('Your account is deleted.'); location.href = '/'; return; }
+              alert(d.success ? 'Deleted.' : (d.error || 'Failed.')); load();
+            });
+        });
+      });
+    });
+    fetch('/api/admin/cells').then(function (r) { return r.json(); }).then(function (j) {
+      var tb = document.querySelector('#cellTable tbody');
+      if (!j.success || !j.cells.length) { tb.innerHTML = '<tr><td colspan="5" class="muted">No reports yet — they appear when women rate streets.</td></tr>'; return; }
+      document.getElementById('cellCount').textContent = j.cells.length + ' blocks';
+      tb.innerHTML = j.cells.map(function (c) {
+        var mood = c.avg > 0 ? 'safe' : (c.avg < 0 ? 'avoid' : 'mid');
+        return '<tr><td><code>' + esc(c.cell) + '</code></td>' +
+          '<td><span class="tag ' + mood + '">' + (c.avg > 0 ? '+' : '') + c.avg + '</span></td>' +
+          '<td>' + c.reports + '</td><td>' + ago(c.updated_at) + '</td>' +
+          '<td><button class="btn sm" data-del-cell="' + esc(c.cell) + '">Reset</button></td></tr>';
+      }).join('');
+      tb.querySelectorAll('[data-del-cell]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (!confirm('Clear federated data for block ' + b.getAttribute('data-del-cell') + '?')) return;
+          fetch('/api/admin/cells/' + encodeURIComponent(b.getAttribute('data-del-cell')), { method: 'DELETE' })
+            .then(function (r) { return r.json(); })
+            .then(function (d) { alert(d.success ? 'Block cleared.' : (d.error || 'Failed.')); load(); });
+        });
+      });
+    });
+    fetch('/api/admin/sessions').then(function (r) { return r.json(); }).then(function (j) {
+      var tb = document.querySelector('#sosTable tbody');
+      if (!j.success || !j.sessions.length) { tb.innerHTML = '<tr><td colspan="5" class="muted">No SOS yet.</td></tr>'; return; }
+      var live = j.sessions.filter(function (x) { return x.active; }).length;
+      document.getElementById('sosCount').textContent = live + ' live';
+      tb.innerHTML = j.sessions.map(function (x) {
+        var pos = (x.lat != null) ? x.lat.toFixed(4) + ', ' + x.lng.toFixed(4) : '—';
+        return '<tr><td><b>' + esc(x.user_name) + '</b><br><small class="muted">' + esc(x.user_email) + '</small></td>' +
+          '<td>' + (x.active ? '<span class="tag avoid">live</span>' : '<span class="tag mid">ended</span>') + '</td>' +
+          '<td><code>' + pos + '</code></td><td>' + ago(x.updated_at) + '</td>' +
+          '<td>' + (x.active ? '<button class="btn sm" data-stop-sos="' + x.id + '">Stop</button>' : '') + '</td></tr>';
+      }).join('');
+      tb.querySelectorAll('[data-stop-sos]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          fetch('/api/admin/sessions/' + b.getAttribute('data-stop-sos') + '/stop', { method: 'POST' })
+            .then(function (r) { return r.json(); })
+            .then(function (d) { alert(d.success ? 'SOS ended.' : (d.error || 'Failed.')); load(); });
+        });
+      });
+    });
+  }
+  load();
+})();
+</script>
+</body>
+</html>

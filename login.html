@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeRoute — sign in</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23ff4757'/><text x='32' y='43' font-family='Arial' font-size='36' font-weight='bold' text-anchor='middle' fill='%23ffffff'>S</text></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-card narrow">
+    <div class="auth-top">
+      <a class="auth-brand" href="/" aria-label="SafeRoute home">
+        <span class="auth-mark">S</span>
+        <span><strong>SafeRoute</strong><small>busy streets first</small></span>
+      </a>
+    </div>
+
+    <h1>Welcome back</h1>
+    <p class="sub">Your map and your people are where you left them.</p>
+
+    {% if error %}<div class="auth-err" role="alert"><span aria-hidden="true">&#9888;</span><span>{{ error }}</span></div>{% endif %}
+
+    <form method="POST" action="/login">
+      <label class="lbl" for="email">Email</label>
+      <input class="inp" id="email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+      <label class="lbl" for="password">Password</label>
+      <input class="inp" id="password" name="password" type="password" required autocomplete="current-password" placeholder="Your password">
+      <button class="go" type="submit">Sign in</button>
+    </form>
+
+    <p class="auth-switch">New here? <a href="/register">Create an account</a></p>
+  </div>
+</div>
+</body>
+</html>

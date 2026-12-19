@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SafeRoute — tap where you're headed, walk the busy way. One-tap SOS reaches your people.">
+  <title>SafeRoute</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23ff4757'/><text x='32' y='43' font-family='Arial' font-size='36' font-weight='bold' text-anchor='middle' fill='%23ffffff'>S</text></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="wordmark" href="/"><strong>SafeRoute</strong><span>busy streets first</span></a>
+  <div class="topbar-right">
+    <span class="who">{{ user.name.split(' ')[0] }}, you're covered</span>
+    <label class="sos-toggle" id="sosToggleWrap" title="Flip to send an SOS to your people">
+      <input type="checkbox" id="sosToggle" aria-label="Send SOS">
+      <span class="sos-track" aria-hidden="true"></span>
+      <span class="sos-label" id="sosLabel">SOS</span>
+    </label>
+    <a class="signout" href="/logout">Sign out</a>
+    {% if user.is_admin %}<a class="signout" href="/admin">Admin</a>{% endif %}
+  </div>
+</header>
+
+<div class="stage">
+  <div class="map-side">
+    <div id="map" role="application" aria-label="Safety map"></div>
+    <div class="dest-bar">
+      <span class="pin idle" id="destPin" aria-hidden="true"></span>
+      <span id="destText">Tap anywhere on the map — that's where you're headed.</span>
+      <button id="destClear" type="button" style="display:none">Clear</button>
+    </div>
+    <div class="map-legend" aria-label="Map legend">
+      <span><i class="s1"></i>Busy</span>
+      <span><i class="s2"></i>Okay</span>
+      <span><i class="s3"></i>Avoid</span>
+    </div>
+  </div>
+
+  <aside class="rail" aria-label="Trip panel">
+    <div class="card" id="sosCard" style="display:none">
+      <h2>SOS</h2>
+      <div class="sos-status" id="sosStatus"></div>
+    </div>
+
+    <div class="card" id="routeCard">
+      <h2>Your walk</h2>
+      <div id="routeEmpty" class="muted">Your suggestion appears here once you pick a stop. We favour busy, well-walked streets.</div>
+      <div id="routeDone" style="display:none">
+        <span class="tag safe" id="routeTag">Busy way</span>
+        <div class="route-line"><strong id="routeTime">–</strong><span id="routeDist">–</span></div>
+        <p class="route-note" id="routeNote"></p>
+        <p class="route-avoid" id="routeAvoid" style="display:none"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>How was that street?</h2>
+      <p class="muted">Your answer tunes the map for every woman here — privately.</p>
+      <div class="btn-row">
+        <button class="btn" id="feelSafe" type="button">Calm</button>
+        <button class="btn" id="feelUneasy" type="button">Uneasy</button>
+      </div>
+      <p class="muted" style="margin-top:8px">Only an anonymous tally leaves your phone. Never your route.</p>
+    </div>
+
+    <div class="card">
+      <h2>Your people</h2>
+      <div id="circleList"><p class="muted">Loading…</p></div>
+      <input class="field" id="cName" type="text" placeholder="Name — e.g. Amma" autocomplete="off">
+      <input class="field" id="cEmail" type="email" placeholder="her@gmail.com" autocomplete="off">
+      <div class="btn-row"><button class="btn solid" id="cAdd" type="button">Add person</button></div>
+    </div>
+
+    <p class="rail-foot">Busy areas are safer, but nothing here is a promise. Trust what you see around you, and keep your phone charged.</p>
+  </aside>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script>const IS_LOGGED_IN = true;</script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/shell.js') }}"></script>
+</body>
+</html>

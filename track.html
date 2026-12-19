@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Live SafeRoute SOS location — updates every few seconds.">
+  <title>SafeRoute — live SOS location</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23ff4757'/><text x='32' y='43' font-family='Arial' font-size='36' font-weight='bold' text-anchor='middle' fill='%23ffffff'>S</text></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+<div class="track-page">
+  <div id="trackMap" role="application" aria-label="Live location map"></div>
+
+  <div class="track-pill">
+    <span class="auth-mark">S</span>
+    <div class="track-who">
+      <strong id="trackName">Locating…</strong>
+      <small id="trackAgo">Waiting for first update…</small>
+    </div>
+    <span class="track-badge" id="trackBadge">LIVE</span>
+  </div>
+
+  <div class="track-foot">
+    <a class="land-btn track-dir" id="trackDir" href="#" target="_blank" rel="noopener">Get directions &rarr;</a>
+    <p class="track-note" id="trackNote">This map refreshes every few seconds while SOS is on.</p>
+  </div>
+</div>
+
+<script>var TRACK_TOKEN = {{ token|tojson }};</script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function () {
+  'use strict';
+  var map = L.map('trackMap', { zoomControl: true, attributionControl: false }).setView([20.59, 78.96], 5);
+  L.control.attribution({ position: 'bottomright', prefix: false })
+    .addAttribution('\u00A9 OpenStreetMap contributors').addTo(map);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, subdomains: 'abc' }).addTo(map);
+  var marker = null, first = true, stopped = false;
+
+  function ago(ts) {
+    var s = Math.max(0, Math.round((Date.now() - new Date(ts).getTime()) / 1000));
+    if (s < 8) return 'just now';
+    if (s < 60) return s + 's ago';
+    var m = Math.floor(s / 60);
+    return m + ' min ago';
+  }
+
+  function poll() {
+    fetch('/api/sos/track/' + encodeURIComponent(TRACK_TOKEN))
+      .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
+      .then(function (out) {
+        var j = out.j;
+        if (!j.success || j.lat == null || j.lng == null) {
+          document.getElementById('trackName').textContent = 'Link not valid';
+          document.getElementById('trackAgo').textContent = 'Ask her to send a fresh SOS link.';
+          return;
+        }
+        document.getElementById('trackName').textContent = j.name + ' — live location';
+        document.getElementById('trackAgo').textContent = 'Updated ' + ago(j.updated_at);
+        document.getElementById('trackDir').href = 'https://www.google.com/maps?q=' + j.lat + ',' + j.lng;
+        var pos = [j.lat, j.lng];
+        if (!marker) {
+          marker = L.circleMarker(pos, { radius: 11, fillColor: '#1E90FF', color: '#ffffff', weight: 3, fillOpacity: 1 }).addTo(map);
+        } else {
+          marker.setLatLng(pos);
+        }
+        if (first) { map.setView(pos, 16); first = false; }
+        if (!j.active && !stopped) {
+          stopped = true;
+          document.getElementById('trackBadge').textContent = 'ENDED';
+          document.getElementById('trackBadge').classList.add('ended');
+          document.getElementById('trackNote').textContent = 'SOS stood down — this was her last shared position.';
+        }
+      })
+      .catch(function () {
+        document.getElementById('trackAgo').textContent = 'Connection lost — retrying…';
+      });
+  }
+  poll();
+  setInterval(function () { if (!stopped) poll(); }, 5000);
+})();
+</script>
+</body>
+</html>
